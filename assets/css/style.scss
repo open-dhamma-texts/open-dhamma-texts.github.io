@@ -1,0 +1,68 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+/* --- โหมดสว่าง (#dcd7c9) --- */
+body, .markdown-body {
+  font-family: 'Sarabun', sans-serif !important;
+  font-size: 18px;
+  line-height: 1.85;
+  background-color: #dcd7c9 !important;
+  color: #141210 !important;
+}
+
+body a {
+  color: #663300 !important;
+  font-weight: 600;
+}
+
+.markdown-body h1, .markdown-body h2, h1, h2 {
+  color: #000000 !important;
+  border-bottom-color: #bfb8a6;
+}
+
+.custom-search-input {
+  background-color: #e8e4d8 !important;
+  border-color: #b5ae9c !important;
+  color: #141210 !important;
+}
+
+.theme-toggle {
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 6px;
+  background-color: #cfc9b8;
+  border: 1px solid #b5ae9c;
+  color: #141210;
+  font-weight: 600;
+}
+
+/* --- โหมดมืด (#1c1b18) --- */
+body.dark-mode, body.dark-mode .markdown-body {
+  background-color: #1c1b18 !important;
+  color: #e2dac9 !important;
+
+  a {
+    color: #e0a958 !important;
+    font-weight: normal;
+  }
+
+  h1, h2 {
+    color: #f2ece1 !important;
+    border-bottom-color: #33302b;
+  }
+
+  .custom-search-input {
+    background-color: #262420 !important;
+    border-color: #3d3932 !important;
+    color: #e2dac9 !important;
+  }
+
+  .theme-toggle {
+    border-color: #3d3932;
+    background-color: #262420;
+    color: #e2dac9;
+  }
+}
