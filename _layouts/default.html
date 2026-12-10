@@ -140,12 +140,18 @@
             if (/^\[\^[^\]]+\]:/.test(trimmed)) return;
             const h1 = trimmed.match(/^#\s+(.+)/);
             const hSub = trimmed.match(/^#{2,4}\s+(.+)/);
-            if (h1) chapterTitle = h1[1].trim();
-            else if (hSub) {
+             if (h1) {chapterTitle = h1[1].trim();
+            } else if (hSub) {
+              if (chapterTitle === item.name.replace('.md', '')) {
+                chapterTitle = hSub[1].trim();
+              }
               if (currentSec.heading || currentSec.text.length) sections.push(currentSec);
               currentSec = { heading: hSub[1].trim(), text: [] };
             } else if (trimmed && trimmed !== '---' && trimmed !== '***') {
-              const cleanText = trimmed.replace(/\[\^[^\]]+\]/g, '').replace(/[*_`>]/g, '').trim();
+              const cleanText = trimmed
+                .replace(/\[\^[^\]]+\]/g, '')
+                .replace(/[*_`>]/g, '')
+                .trim();
               if (cleanText) currentSec.text.push(cleanText);
             }
           });
