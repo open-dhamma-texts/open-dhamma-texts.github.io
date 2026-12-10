@@ -108,10 +108,26 @@
   </div>
 
   <script>
-    const BOOKS = [
+        const BOOKS = [
       { title: "คัมภีร์วิสุทธิมรรค", repoUrl: "/visuddhimagga-thai-md" },
-      { title: "หลวงปู่สิม พุทฺธาจาโร", repoUrl: "/Luang-Pu-Sim-Buddhacaro" }
+      { 
+        title: "หลวงปู่สิม พุทฺธาจาโร", 
+        repoUrl: "/Luang-Pu-Sim-Buddhacaro",
+        subBooks: {
+          "luangpu-sim-phutthacharowat-1": "พุทฺธาจาโรวาท (๑)",
+          "bua-si-namngoen": "บัวสีน้ำเงิน"
+        }
+      }
     ];
+
+    function getFullBookTitle(book, url) {
+      if (book.subBooks) {
+        for (const [folder, subTitle] of Object.entries(book.subBooks)) {
+          if (url.includes(folder)) return `${book.title} · ${subTitle}`;
+        }
+      }
+      return book.title;
+    }
 
     const themeBtn = document.getElementById('theme-btn');
     if (localStorage.getItem('theme') === 'dark') {
@@ -129,35 +145,35 @@
     Promise.all(BOOKS.map(book => 
       fetch(`${book.repoUrl}/search.json`)
         .then(res => res.json())
-        .then(data => data.map(item => {
-          const lines = item.content.split('\n');
-          let chapterTitle = item.name.replace('.md', '');
-          const sections = [];
-          let currentSec = { heading: '', text: [] };
+        .then(data => data
+          .filter(item => item.name !== 'index.md' && item.name !== 'README.md')
+          .map(item => {
+            const lines = item.content.split('\n');
+            let chapterTitle = item.name.replace('.md', '');
+            const sections = [];
+            let currentSec = { heading: '', text: [] };
 
-          lines.forEach(line => {
-            const trimmed = line.trim();
-            if (/^\[\^[^\]]+\]:/.test(trimmed)) return;
-            const h1 = trimmed.match(/^#\s+(.+)/);
-            const hSub = trimmed.match(/^#{2,4}\s+(.+)/);
-             if (h1) {chapterTitle = h1[1].trim();
-            } else if (hSub) {
-              if (chapterTitle === item.name.replace('.md', '')) {
-                chapterTitle = hSub[1].trim();
+            lines.forEach(line => {
+              const trimmed = line.trim();
+              if (/^\[\^[^\]]+\]:/.test(trimmed)) return;
+              const h1 = trimmed.match(/^#\s+(.+)/);
+              const hSub = trimmed.match(/^#{2,4}\s+(.+)/);
+              if (h1) {
+                chapterTitle = h1[1].trim();
+              } else if (hSub) {
+                if (chapterTitle === item.name.replace('.md', '')) {
+                  chapterTitle = hSub[1].trim();
+                }
+                if (currentSec.heading || currentSec.text.length) sections.push(currentSec);
+                currentSec = { heading: hSub[1].trim(), text: [] };
+              } else if (trimmed && trimmed !== '---' && trimmed !== '***') {
+                const cleanText = trimmed.replace(/\[\^[^\]]+\]/g, '').replace(/[*_`>]/g, '').trim();
+                if (cleanText) currentSec.text.push(cleanText);
               }
-              if (currentSec.heading || currentSec.text.length) sections.push(currentSec);
-              currentSec = { heading: hSub[1].trim(), text: [] };
-            } else if (trimmed && trimmed !== '---' && trimmed !== '***') {
-              const cleanText = trimmed
-                .replace(/\[\^[^\]]+\]/g, '')
-                .replace(/[*_`>]/g, '')
-                .trim();
-              if (cleanText) currentSec.text.push(cleanText);
-            }
-          });
-          if (currentSec.heading || currentSec.text.length) sections.push(currentSec);
-          return { bookTitle: book.title, url: item.url, chapterTitle, sections };
-        }))
+            });
+            if (currentSec.heading || currentSec.text.length) sections.push(currentSec);
+            return { bookTitle: getFullBookTitle(book, item.url), url: item.url, chapterTitle, sections };
+          }))
         .catch(() => [])
     )).then(results => {
       globalIndex = results.flat();
@@ -218,9 +234,10 @@
         div.className = 'search-result-item';
         let subHtml = m.subs.map(s => {
           const jumpUrl = s.heading ? `${m.url}#${encodeURIComponent(s.heading)}` : m.url;
+          const showSubHeading = s.heading && s.heading !== m.chapterTitle;
           return `
             <div class="search-sub-item">
-              ${s.heading ? `<a href="${jumpUrl}" class="search-sub-title">↳ ${highlight(s.heading, q)}</a>` : ''}
+              ${showSubHeading ? `<a href="${jumpUrl}" class="search-sub-title">↳ ${highlight(s.heading, q)}</a>` : ''}
               <div class="search-excerpt">${highlight(s.snippet, q)}</div>
             </div>
           `;
