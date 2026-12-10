@@ -111,7 +111,7 @@
         repoUrl: "/Luang-Pu-Sim-Buddhacaro",
         subBooks: {
           "luangpu-sim-phutthacharowat-1": "พุทฺธาจาโรวาท (๑)",
-          "bua-si-namngoen": "บัวสีน้ำเงิน"
+          "bua-see-nam-ngern": "บัวสีน้ำเงิน"
         }
       }
     ];
@@ -159,13 +159,14 @@
               const h1 = trimmed.match(/^#\s+(.+)/);
               const hSub = trimmed.match(/^#{2,4}\s+(.+)/);
               if (h1) {
-                chapterTitle = h1[1].trim();
+                chapterTitle = h1[1].replace(/\[\^[^\]]+\]/g, '').trim();
               } else if (hSub) {
+                const cleanSub = hSub[1].replace(/\[\^[^\]]+\]/g, '').trim();
                 if (chapterTitle === item.name.replace('.md', '')) {
-                  chapterTitle = hSub[1].trim();
+                  chapterTitle = cleanSub;
                 }
                 if (currentSec.heading || currentSec.text.length) sections.push(currentSec);
-                currentSec = { heading: hSub[1].trim(), text: [] };
+                currentSec = { heading: cleanSub, text: [] };
               } else if (trimmed && trimmed !== '---' && trimmed !== '***') {
                 const cleanText = trimmed.replace(/\[\^[^\]]+\]/g, '').replace(/[*_`>]/g, '').trim();
                 if (cleanText) currentSec.text.push(cleanText);
