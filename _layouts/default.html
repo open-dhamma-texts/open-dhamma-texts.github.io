@@ -3,12 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ page.title | default: "ห้องสมุดธรรมะ" }}</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>{{ page.title | default: site.title }}</title>
   <style>
-    /* --- ฝังสีโหมดสว่างและโหมดมืดในตัว ทำงานได้ทันที 100% --- */
     body {
       font-family: 'Sarabun', sans-serif;
       font-size: 18px;
@@ -19,7 +15,7 @@
       padding: 0;
       transition: background-color 0.2s, color 0.2s;
     }
-    .container {
+    .container-lg {
       max-width: 820px;
       margin: 0 auto;
       padding: 40px 20px;
@@ -28,10 +24,9 @@
     a:hover { text-decoration: underline; }
     h1, h2, h3 { color: #000000; }
     h2 {
-      font-size: 1.45em;
-      margin-top: 1.5em;
       border-bottom: 1px solid #bfb8a6;
       padding-bottom: 0.3em;
+      margin-top: 1.6em;
     }
     .theme-toggle {
       padding: 6px 14px;
@@ -44,8 +39,6 @@
       font-family: 'Sarabun', sans-serif;
       font-weight: 600;
     }
-
-    /* --- โหมดมืด (#1c1b18) --- */
     body.dark-mode {
       background-color: #1c1b18;
       color: #e2dac9;
@@ -58,27 +51,26 @@
       background-color: #262420;
       color: #e2dac9;
     }
-
-    /* --- กล่องค้นหาข้ามหนังสือ --- */
-    .custom-search-box { margin: 2em 0; }
-    .custom-search-input {
-      width: 100%; padding: 12px 16px; font-size: 16px;
-      border-radius: 8px; border: 1px solid #b5ae9c;
+    .global-search-box { margin-bottom: 2.5em; }
+    .global-search-input {
+      width: 100%; padding: 14px 18px; font-size: 17px;
+      border-radius: 10px; border: 1px solid #b5ae9c;
       background-color: #e8e4d8; color: #141210;
       font-family: 'Sarabun', sans-serif; box-sizing: border-box;
     }
-    body.dark-mode .custom-search-input {
-      background-color: #262420; border-color: #3d3932; color: #e2dac9;
+    body.dark-mode .global-search-input {
+      background-color: #262420; color: #e2dac9; border-color: #3d3932;
     }
     .search-status { margin-top: 10px; font-size: 0.9em; opacity: 0.85; }
-    .search-result-item { padding: 16px 0; border-bottom: 1px solid #bfb8a6; }
+    .search-result-item { padding: 18px 0; border-bottom: 1px solid #bfb8a6; }
     body.dark-mode .search-result-item { border-bottom-color: #33302b; }
     .book-badge {
       display: inline-block; font-size: 0.8em; padding: 2px 8px;
-      border-radius: 4px; background: #cfc9b8; margin-bottom: 4px; font-weight: bold;
+      border-radius: 4px; background-color: #cfc9b8; color: #141210;
+      margin-bottom: 6px; font-weight: bold;
     }
-    body.dark-mode .book-badge { background: #33302b; color: #e0a958; }
-    .search-result-chapter { font-size: 1.15em; font-weight: bold; display: block; }
+    body.dark-mode .book-badge { background-color: #33302b; color: #e0a958; }
+    .search-result-chapter { font-size: 1.2em; font-weight: bold; display: block; margin-bottom: 6px; }
     .search-sub-item { margin-left: 16px; margin-top: 8px; }
     .search-sub-title { font-weight: bold; font-size: 0.95em; display: block; }
     .search-excerpt { font-size: 0.92em; line-height: 1.6; margin-top: 2px; opacity: 0.9; }
@@ -87,17 +79,17 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1em; padding-bottom: 1em; border-bottom: 1px solid #bfb8a6;">
+  <div class="container-lg">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2em; padding-bottom: 1em; border-bottom: 1px solid #bfb8a6;">
       <div>
-        <h1 style="margin: 0; font-size: 1.8em;">ห้องสมุดธรรมะ</h1>
-        <div style="opacity: 0.85;">Open-Dhamma-Texts</div>
+        <div style="font-size: 1.8em; font-weight: bold;">ห้องสมุดธรรมะ</div>
+        <div style="font-size: 0.95em; opacity: 0.85;">คลังคัมภีร์และพระธรรมเทศนาในรูปแบบข้อความดิจิทัล</div>
       </div>
       <button id="theme-btn" class="theme-toggle">🌙 โหมดมืด</button>
     </header>
 
-    <div class="custom-search-box">
-      <input type="text" id="search-input" class="custom-search-input" placeholder="ค้นหาคำศัพท์ธรรมะข้ามหนังสือทุกเล่มในห้องสมุด...">
+    <div class="global-search-box">
+      <input type="text" id="search-input" class="global-search-input" placeholder="ค้นหาคำศัพท์, หัวข้อธรรม ข้ามหนังสือทุกเล่มในห้องสมุด...">
       <div id="search-status" class="search-status"></div>
       <div id="search-results"></div>
     </div>
@@ -106,16 +98,20 @@
       {{ content }}
     </main>
   </div>
-
   <script>
-        const BOOKS = [
+    const fontLink = document.createElement('link');
+    fontLink.rel = 'stylesheet';
+    fontLink.href = 'https://fonts.googleapis' + '.com/css2?family=Sarabun:ital,wght@0,400;0,700;1,400&display=swap';
+    document.head.appendChild(fontLink);
+
+    const BOOKS = [
       { title: "คัมภีร์วิสุทธิมรรค", repoUrl: "/visuddhimagga-thai-md" },
       { 
         title: "หลวงปู่สิม พุทฺธาจาโร", 
         repoUrl: "/Luang-Pu-Sim-Buddhacaro",
         subBooks: {
           "luangpu-sim-phutthacharowat-1": "พุทฺธาจาโรวาท (๑)",
-          "bua-see-nam-ngern": "บัวสีน้ำเงิน"
+          "bua-si-namngoen": "บัวสีน้ำเงิน"
         }
       }
     ];
@@ -127,6 +123,10 @@
         }
       }
       return book.title;
+    }
+
+    function toSlug(text) {
+      return text.trim().replace(/[().,:;'"?!“”‘’]/g, '').replace(/\s+/g, '-');
     }
 
     const themeBtn = document.getElementById('theme-btn');
@@ -233,7 +233,7 @@
         const div = document.createElement('div');
         div.className = 'search-result-item';
         let subHtml = m.subs.map(s => {
-          const jumpUrl = s.heading ? `${m.url}#${encodeURIComponent(s.heading)}` : m.url;
+          const jumpUrl = s.heading ? `${m.url}#${encodeURIComponent(toSlug(s.heading))}` : m.url;
           const showSubHeading = s.heading && s.heading !== m.chapterTitle;
           return `
             <div class="search-sub-item">
