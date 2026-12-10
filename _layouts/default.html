@@ -146,7 +146,7 @@
       fetch(`${book.repoUrl}/search.json`)
         .then(res => res.json())
         .then(data => data
-          .filter(item => item.name !== 'index.md' && item.name !== 'README.md' && item.url !== '/' && !item.url.endsWith('/'))
+          .filter(item => item.name !== 'index.md' && item.name !== 'README.md' && item.url !== '/' && !item.url.endsWith('/') && !item.url.endsWith('index.html'))
           .map(item => {
             const lines = item.content.split('\n');
             let chapterTitle = item.name.replace('.md', '');
