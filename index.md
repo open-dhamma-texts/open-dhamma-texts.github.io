@@ -9,6 +9,6 @@ title: ห้องสมุดธรรมะ | Open-Dhamma-Texts
 
 ## หมวดพระธรรมเทศนาและคำสอนครูบาอาจารย์
 
-* **[หลวงปู่สิม พุทฺธาจาโร](/Luang-Pu-Sim-Buddhacaro/)**  
 * **[พระอริยคุณาธาร (เส็ง ปุสฺโส ป.ธ.๖)](/Phra-Ariyakhunathan/)**
-
+* **[หลวงปู่สิม พุทฺธาจาโร](/Luang-Pu-Sim-Buddhacaro/)**  
+* **[หลวงปู่วัย จตฺตาลโย](/Luang-Pu-Wai-Jattalayo/)**
